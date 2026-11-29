@@ -4,8 +4,8 @@ PHP extension that implements [H3 library](https://github.com/uber/h3) bindings 
 
 # Requirements
 
-* PHP: `^8.1`
-* H3 Library: `^4.0`
+* PHP: `^8.1` (tested on 8.1 – 8.6)
+* H3 Library: `^4.6` (tested on 4.6.0)
 
 # Examples
 
@@ -42,7 +42,7 @@ $edgeLength = edge_length(res: 8, unit: H3_LENGTH_UNIT_M); // 461.3546837
 ```bash
 git clone https://github.com/uber/h3.git
 cd h3
-git checkout v4.2.1
+git checkout v4.6.0
 cmake -DBUILD_SHARED_LIBS=ON .
 make -j "$(nproc)"
 sudo make install
@@ -78,6 +78,9 @@ sudo make install
 | isValidCell()        | H3\H3Index::isValid()       |
 | isResClassIII()      | H3\H3Index::isResClassIII() |
 | isPentagon()         | H3\H3Index::isPentagon()    |
+| isValidIndex()       | H3\is_valid_index()         |
+| getIndexDigit()      | H3\H3Index::getIndexDigit() |
+| constructCell()      | H3\H3Index::fromDigits()    |
 | getIcosahedronFaces()| H3\H3Index::getFaces()      |
 | maxFaceCount()       | -                           |
 
@@ -90,6 +93,8 @@ sudo make install
 | gridDiskUnsafe()     | H3\H3Index::hexRange()                        |
 | gridDiskDistancesUnsafe() | H3\H3Index::hexRangeDistances()          |
 | gridRingUnsafe()     | H3\H3Index::hexRing()                         |
+| gridRing()           | H3\H3Index::gridRing()                        |
+| maxGridRingSize()    | -                                             |
 | gridPathCells()      | H3\line()<br/>H3\H3Index::getLineTo()         |
 | gridPathCellsSize()  | -                                             |
 | gridDistance()        | H3\distance()<br/>H3\H3Index::getDistanceTo() |
@@ -126,6 +131,8 @@ sudo make install
 | directedEdgeToCells()         | H3\H3DirectedEdge::getIndexes()                             |
 | originToDirectedEdges()       | H3\H3Index::getDirectedEdges()                              |
 | directedEdgeToBoundary()      | H3\H3DirectedEdge::getBoundary()                            |
+| reverseDirectedEdge()         | H3\H3DirectedEdge::reverse()                                |
+| edgeToVertexes()              | H3\H3DirectedEdge::getVertexes()                            |
 
 ## Miscellaneous
 | C                            | PHP                              |

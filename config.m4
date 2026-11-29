@@ -30,7 +30,7 @@ if test "$PHP_H3" != "no"; then
   PHP_ADD_INCLUDE($LIBH3_DIR/include)
 
   LIBNAME=h3
-  LIBSYMBOL=latLngToCell
+  LIBSYMBOL=edgeToVertexes
 
   PHP_CHECK_LIBRARY($LIBNAME, $LIBSYMBOL,
   [

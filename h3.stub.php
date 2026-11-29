@@ -76,6 +76,8 @@ function experimental_h3_to_local_ij(H3Index $origin, H3Index $h): CoordIJ {}
 
 function experimental_local_ij_to_h3(H3Index $origin, CoordIJ $ij): H3Index {}
 
+function is_valid_index(int $index): bool {}
+
 final class H3Exception extends \RuntimeException {}
 
 final class H3Index {
@@ -92,6 +94,12 @@ final class H3Index {
      * @throws H3Exception
      */
     public static function fromGeo(LatLng $geo, int $res): H3Index {}
+
+    /**
+     * @param int[] $digits one digit (0-6) per resolution, starting at resolution 1
+     * @throws H3Exception
+     */
+    public static function fromDigits(int $res, int $baseCell, array $digits): H3Index {}
 
     public function isValid(): bool {}
 
@@ -129,6 +137,17 @@ final class H3Index {
      * @throws H3Exception if pentagonal distortion is encountered
      */
     public function hexRing(int $k): array {}
+
+    /**
+     * @return H3Index[]
+     * @throws H3Exception if k is negative
+     */
+    public function gridRing(int $k): array {}
+
+    /**
+     * @throws H3Exception if invalid resolution given
+     */
+    public function getIndexDigit(int $res): int {}
 
     /**
      * @return H3Index[][]
@@ -201,6 +220,13 @@ final class H3DirectedEdge {
      * @return H3Index[]
      */
     public function getIndexes(): array {}
+
+    public function reverse(): H3DirectedEdge {}
+
+    /**
+     * @return int[] start and end vertex indexes
+     */
+    public function getVertexes(): array {}
 
     public function getBoundary(): CellBoundary {}
 
