@@ -4,6 +4,8 @@
 #include "config.h"
 #endif
 
+#define zif_compact zif_h3_compact
+
 #include "ext/spl/spl_exceptions.h"
 #include "ext/standard/info.h"
 #include "h3_arginfo.h"

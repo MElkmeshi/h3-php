@@ -16,7 +16,7 @@ config.sub
 configure
 configure.ac
 configure.in
-include
+/include
 install-sh
 libtool
 ltmain.sh

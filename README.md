@@ -59,6 +59,18 @@ make
 sudo make install
 ```
 
+## Bundled H3 (no system library)
+
+`h3lib/` ships the H3 C sources (currently 4.6.0, see `h3lib/VERSION`). Configuring with `--with-h3=bundled` compiles them into the extension, so the resulting `h3.so` needs no `libh3` at runtime and the extension can be compiled statically into PHP (static-php-cli, FrankenPHP static builds):
+
+```bash
+phpize
+./configure --with-h3=bundled
+make
+```
+
+To bundle another H3 release, run `scripts/bundle-h3.sh <version>`.
+
 # Binding table
 
 ## Indexing
