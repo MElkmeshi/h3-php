@@ -8,18 +8,18 @@ jobs:
   build:
     strategy:
       matrix:
-        php: [ '8.1', '8.2', '8.3', '8.4', '8.5' ]
-        h3: [ '4.2.1' ]
+        php: [ '8.1', '8.2', '8.3', '8.4', '8.5', '8.6' ]
+        h3: [ '4.6.0' ]
         os: [ ubuntu-latest, macos-latest ]
 
     runs-on: ${{ matrix.os }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Checkout H3 lib
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           repository: uber/h3
           ref: v${{ matrix.h3 }}
@@ -39,7 +39,7 @@ jobs:
       - name: Build H3 lib
         working-directory: h3-lib
         run: |
-          cmake -DBUILD_SHARED_LIBS=ON .
+          cmake -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF .
           make
           sudo make install
 
@@ -64,7 +64,7 @@ jobs:
           export NO_INTERACTION=1
           export REPORT_EXIT_STATUS=1
           export TEST_PHP_EXECUTABLE=$(which php)
-          php run-tests.php --show-diff -d extension=h3.so ./tests/*.phpt
+          php run-tests.php -j1 --show-diff -d extension=h3.so ./tests/*.phpt
 
       - name: Prepare release asset
         run: |

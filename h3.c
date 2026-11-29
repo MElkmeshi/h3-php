@@ -36,6 +36,7 @@ ZEND_DECLARE_MODULE_GLOBALS(h3)
 #define H3_ERR_CODE_UNCOMPACT_ERROR 5
 #define H3_ERR_CODE_LINE_SIZE_ERROR 6
 #define H3_ERR_CODE_PENTAGON_ENCOUNTERED 7
+#define H3_ERR_CODE_INVALID_ARGUMENT 8
 
 #define H3_THROW(message, code) zend_throw_exception(H3_H3Exception_ce, message, code)
 
@@ -907,11 +908,9 @@ PHP_FUNCTION(h3_set_to_multi_polygon)
 
     LinkedGeoPolygon *polygon = out;
     LinkedGeoLoop *geo_loop;
-    LinkedLatLng *geo_coord;
 
     zval polygons_val;
     zval holes_val;
-    zval polygon_val;
     zval geofence_val;
     zend_object *geofence_obj;
     zend_object *polygon_obj;
@@ -1019,9 +1018,22 @@ PHP_FUNCTION(experimental_local_ij_to_h3)
     RETURN_OBJ(h3_to_obj(result));
 }
 
+PHP_FUNCTION(is_valid_index)
+{
+    zend_long index;
+
+    // clang-format off
+    ZEND_PARSE_PARAMETERS_START(1, 1)
+        Z_PARAM_LONG(index)
+    ZEND_PARSE_PARAMETERS_END();
+    // clang-format on
+
+    RETURN_BOOL(isValidIndex(index));
+}
+
 PHP_METHOD(H3_H3Index, __construct)
 {
-    zend_ulong index;
+    zend_long index;
 
     // clang-format off
     ZEND_PARSE_PARAMETERS_START(1, 1)
@@ -1036,7 +1048,7 @@ PHP_METHOD(H3_H3Index, __construct)
 
 PHP_METHOD(H3_H3Index, fromLong)
 {
-    zend_ulong index;
+    zend_long index;
 
     // clang-format off
     ZEND_PARSE_PARAMETERS_START(1, 1)
@@ -1098,6 +1110,54 @@ PHP_METHOD(H3_H3Index, fromGeo)
 
     if (err) {
         H3_THROW("Failed to create H3 index from geo coordinates", 0);
+        RETURN_THROWS();
+    }
+
+    RETURN_OBJ(h3_to_obj(index));
+}
+
+PHP_METHOD(H3_H3Index, fromDigits)
+{
+    zend_long res;
+    zend_long base_cell;
+    HashTable *digits_ht;
+
+    // clang-format off
+    ZEND_PARSE_PARAMETERS_START(3, 3)
+        Z_PARAM_LONG(res)
+        Z_PARAM_LONG(base_cell)
+        Z_PARAM_ARRAY_HT(digits_ht)
+    ZEND_PARSE_PARAMETERS_END();
+    // clang-format on
+
+    if (res < H3_MIN_RES || res > H3_MAX_RES) {
+        H3_THROW("Invalid resolution", H3_ERR_CODE_INVALID_RES);
+        RETURN_THROWS();
+    }
+
+    if (zend_hash_num_elements(digits_ht) != (uint32_t)res) {
+        H3_THROW("Number of digits must match the resolution", H3_ERR_CODE_INVALID_ARGUMENT);
+        RETURN_THROWS();
+    }
+
+    int digits[H3_MAX_RES];
+    int idx = 0;
+    zval *val;
+
+    ZEND_HASH_FOREACH_VAL(digits_ht, val)
+    {
+        if (Z_TYPE_P(val) != IS_LONG) {
+            H3_THROW("Digits must be integers", H3_ERR_CODE_INVALID_ARGUMENT);
+            RETURN_THROWS();
+        }
+        digits[idx++] = (int)Z_LVAL_P(val);
+    }
+    ZEND_HASH_FOREACH_END();
+
+    H3Index index;
+    H3Error err = constructCell(res, base_cell, digits, &index);
+    if (err) {
+        H3_THROW("Failed to construct cell", H3_ERR_CODE_INVALID_INDEX);
         RETURN_THROWS();
     }
 
@@ -1310,6 +1370,59 @@ PHP_METHOD(H3_H3Index, hexRing)
     h3_array_to_zend_array(out, max, return_value);
 
     efree(out);
+}
+
+PHP_METHOD(H3_H3Index, gridRing)
+{
+    zend_long k;
+
+    // clang-format off
+    ZEND_PARSE_PARAMETERS_START(1, 1)
+        Z_PARAM_LONG(k)
+    ZEND_PARSE_PARAMETERS_END();
+    // clang-format on
+
+    int64_t max;
+    H3Error err = maxGridRingSize(k, &max);
+    if (err) {
+        H3_THROW("Invalid ring distance", H3_ERR_CODE_INVALID_ARGUMENT);
+        RETURN_THROWS();
+    }
+
+    H3Index index = obj_to_h3(Z_OBJ_P(ZEND_THIS));
+    H3Index *out = ecalloc(max, sizeof(H3Index));
+
+    err = gridRing(index, k, out);
+    if (err) {
+        efree(out);
+        H3_THROW("Failed to get grid ring", H3_ERR_CODE_INVALID_ARGUMENT);
+        RETURN_THROWS();
+    }
+
+    array_init(return_value);
+    h3_array_to_zend_array(out, max, return_value);
+
+    efree(out);
+}
+
+PHP_METHOD(H3_H3Index, getIndexDigit)
+{
+    zend_long res;
+
+    // clang-format off
+    ZEND_PARSE_PARAMETERS_START(1, 1)
+        Z_PARAM_LONG(res)
+    ZEND_PARSE_PARAMETERS_END();
+    // clang-format on
+
+    int digit;
+    H3Error err = getIndexDigit(obj_to_h3(Z_OBJ_P(ZEND_THIS)), res, &digit);
+    if (err) {
+        H3_THROW("Invalid resolution", H3_ERR_CODE_INVALID_RES);
+        RETURN_THROWS();
+    }
+
+    RETURN_LONG(digit);
 }
 
 PHP_METHOD(H3_H3Index, hexRangeDistances)
@@ -1661,7 +1774,7 @@ PHP_METHOD(H3_H3Index, __toString)
 
 PHP_METHOD(H3_H3DirectedEdge, __construct)
 {
-    zend_ulong index;
+    zend_long index;
 
     // clang-format off
     ZEND_PARSE_PARAMETERS_START(1, 1)
@@ -1676,7 +1789,7 @@ PHP_METHOD(H3_H3DirectedEdge, __construct)
 
 PHP_METHOD(H3_H3DirectedEdge, fromLong)
 {
-    zend_ulong index;
+    zend_long index;
 
     // clang-format off
     ZEND_PARSE_PARAMETERS_START(1, 1)
@@ -1771,6 +1884,37 @@ PHP_METHOD(H3_H3DirectedEdge, getIndexes)
     h3_array_to_zend_array(out, H3_EDGE_NUM_INDX, return_value);
 
     efree(out);
+}
+
+PHP_METHOD(H3_H3DirectedEdge, reverse)
+{
+    ZEND_PARSE_PARAMETERS_NONE();
+
+    H3DirectedEdge reversed;
+    H3Error err = reverseDirectedEdge(obj_to_h3de(Z_OBJ_P(ZEND_THIS)), &reversed);
+    if (err) {
+        H3_THROW("Failed to reverse edge", H3_ERR_CODE_INVALID_INDEX);
+        RETURN_THROWS();
+    }
+
+    RETURN_OBJ(h3de_to_obj(reversed));
+}
+
+PHP_METHOD(H3_H3DirectedEdge, getVertexes)
+{
+    ZEND_PARSE_PARAMETERS_NONE();
+
+    H3Index start;
+    H3Index end;
+    H3Error err = edgeToVertexes(obj_to_h3de(Z_OBJ_P(ZEND_THIS)), &start, &end);
+    if (err) {
+        H3_THROW("Failed to get edge vertexes", H3_ERR_CODE_INVALID_INDEX);
+        RETURN_THROWS();
+    }
+
+    array_init_size(return_value, 2);
+    add_next_index_long(return_value, start);
+    add_next_index_long(return_value, end);
 }
 
 PHP_METHOD(H3_H3DirectedEdge, getBoundary)
@@ -2091,6 +2235,7 @@ PHP_MINIT_FUNCTION(h3)
     REGISTER_LONG_CONSTANT("H3_ERR_CODE_UNCOMPACT_ERROR", H3_ERR_CODE_UNCOMPACT_ERROR, CONST_PERSISTENT);
     REGISTER_LONG_CONSTANT("H3_ERR_CODE_LINE_SIZE_ERROR", H3_ERR_CODE_LINE_SIZE_ERROR, CONST_PERSISTENT);
     REGISTER_LONG_CONSTANT("H3_ERR_CODE_PENTAGON_ENCOUNTERED", H3_ERR_CODE_PENTAGON_ENCOUNTERED, CONST_PERSISTENT);
+    REGISTER_LONG_CONSTANT("H3_ERR_CODE_INVALID_ARGUMENT", H3_ERR_CODE_INVALID_ARGUMENT, CONST_PERSISTENT);
 
     REGISTER_LONG_CONSTANT("H3_AREA_UNIT_KM2", H3_AREA_UNIT_KM2, CONST_PERSISTENT);
     REGISTER_LONG_CONSTANT("H3_AREA_UNIT_M2", H3_AREA_UNIT_M2, CONST_PERSISTENT);

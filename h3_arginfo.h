@@ -93,6 +93,16 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_H3_H3Index_fromGeo, 0, 2, H
 	ZEND_ARG_TYPE_INFO(0, res, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_H3_is_valid_index, 0, 1, _IS_BOOL, 0)
+	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_H3_H3Index_fromDigits, 0, 3, H3\\H3Index, 0)
+	ZEND_ARG_TYPE_INFO(0, res, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, baseCell, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, digits, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_H3_H3Index_isValid, 0, 0, _IS_BOOL, 0)
 ZEND_END_ARG_INFO()
 
@@ -116,6 +126,12 @@ ZEND_END_ARG_INFO()
 #define arginfo_class_H3_H3Index_hexRange arginfo_class_H3_H3Index_kRing
 
 #define arginfo_class_H3_H3Index_hexRing arginfo_class_H3_H3Index_kRing
+
+#define arginfo_class_H3_H3Index_gridRing arginfo_class_H3_H3Index_kRing
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_H3_H3Index_getIndexDigit, 0, 1, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, res, IS_LONG, 0)
+ZEND_END_ARG_INFO()
 
 #define arginfo_class_H3_H3Index_hexRangeDistances arginfo_class_H3_H3Index_kRing
 
@@ -180,6 +196,11 @@ ZEND_END_ARG_INFO()
 #define arginfo_class_H3_H3DirectedEdge_getDestination arginfo_class_H3_H3DirectedEdge_getOrigin
 
 #define arginfo_class_H3_H3DirectedEdge_getIndexes arginfo_H3_get_res0_indexes
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_H3_H3DirectedEdge_reverse, 0, 0, H3\\H3DirectedEdge, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_class_H3_H3DirectedEdge_getVertexes arginfo_H3_get_res0_indexes
 
 #define arginfo_class_H3_H3DirectedEdge_getBoundary arginfo_class_H3_H3Index_toGeoBoundary
 
@@ -254,7 +275,9 @@ ZEND_FUNCTION(experimental_local_ij_to_h3);
 ZEND_METHOD(H3_H3Index, __construct);
 ZEND_METHOD(H3_H3Index, fromLong);
 ZEND_METHOD(H3_H3Index, fromString);
+ZEND_FUNCTION(is_valid_index);
 ZEND_METHOD(H3_H3Index, fromGeo);
+ZEND_METHOD(H3_H3Index, fromDigits);
 ZEND_METHOD(H3_H3Index, isValid);
 ZEND_METHOD(H3_H3Index, isResClassIII);
 ZEND_METHOD(H3_H3Index, isPentagon);
@@ -265,6 +288,8 @@ ZEND_METHOD(H3_H3Index, kRing);
 ZEND_METHOD(H3_H3Index, kRingDistances);
 ZEND_METHOD(H3_H3Index, hexRange);
 ZEND_METHOD(H3_H3Index, hexRing);
+ZEND_METHOD(H3_H3Index, gridRing);
+ZEND_METHOD(H3_H3Index, getIndexDigit);
 ZEND_METHOD(H3_H3Index, hexRangeDistances);
 ZEND_METHOD(H3_H3Index, getCellArea);
 ZEND_METHOD(H3_H3Index, isNeighborTo);
@@ -287,6 +312,8 @@ ZEND_METHOD(H3_H3DirectedEdge, isValid);
 ZEND_METHOD(H3_H3DirectedEdge, getOrigin);
 ZEND_METHOD(H3_H3DirectedEdge, getDestination);
 ZEND_METHOD(H3_H3DirectedEdge, getIndexes);
+ZEND_METHOD(H3_H3DirectedEdge, reverse);
+ZEND_METHOD(H3_H3DirectedEdge, getVertexes);
 ZEND_METHOD(H3_H3DirectedEdge, getBoundary);
 ZEND_METHOD(H3_H3DirectedEdge, getLength);
 ZEND_METHOD(H3_H3DirectedEdge, toLong);
@@ -326,6 +353,7 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_NS_FE("H3", h3_set_to_multi_polygon, arginfo_H3_h3_set_to_multi_polygon)
 	ZEND_NS_FE("H3", experimental_h3_to_local_ij, arginfo_H3_experimental_h3_to_local_ij)
 	ZEND_NS_FE("H3", experimental_local_ij_to_h3, arginfo_H3_experimental_local_ij_to_h3)
+	ZEND_NS_FE("H3", is_valid_index, arginfo_H3_is_valid_index)
 	ZEND_FE_END
 };
 
@@ -340,6 +368,7 @@ static const zend_function_entry class_H3_H3Index_methods[] = {
 	ZEND_ME(H3_H3Index, fromLong, arginfo_class_H3_H3Index_fromLong, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(H3_H3Index, fromString, arginfo_class_H3_H3Index_fromString, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(H3_H3Index, fromGeo, arginfo_class_H3_H3Index_fromGeo, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
+	ZEND_ME(H3_H3Index, fromDigits, arginfo_class_H3_H3Index_fromDigits, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(H3_H3Index, isValid, arginfo_class_H3_H3Index_isValid, ZEND_ACC_PUBLIC)
 	ZEND_ME(H3_H3Index, isResClassIII, arginfo_class_H3_H3Index_isResClassIII, ZEND_ACC_PUBLIC)
 	ZEND_ME(H3_H3Index, isPentagon, arginfo_class_H3_H3Index_isPentagon, ZEND_ACC_PUBLIC)
@@ -350,6 +379,8 @@ static const zend_function_entry class_H3_H3Index_methods[] = {
 	ZEND_ME(H3_H3Index, kRingDistances, arginfo_class_H3_H3Index_kRingDistances, ZEND_ACC_PUBLIC)
 	ZEND_ME(H3_H3Index, hexRange, arginfo_class_H3_H3Index_hexRange, ZEND_ACC_PUBLIC)
 	ZEND_ME(H3_H3Index, hexRing, arginfo_class_H3_H3Index_hexRing, ZEND_ACC_PUBLIC)
+	ZEND_ME(H3_H3Index, gridRing, arginfo_class_H3_H3Index_gridRing, ZEND_ACC_PUBLIC)
+	ZEND_ME(H3_H3Index, getIndexDigit, arginfo_class_H3_H3Index_getIndexDigit, ZEND_ACC_PUBLIC)
 	ZEND_ME(H3_H3Index, hexRangeDistances, arginfo_class_H3_H3Index_hexRangeDistances, ZEND_ACC_PUBLIC)
 	ZEND_ME(H3_H3Index, getCellArea, arginfo_class_H3_H3Index_getCellArea, ZEND_ACC_PUBLIC)
 	ZEND_ME(H3_H3Index, isNeighborTo, arginfo_class_H3_H3Index_isNeighborTo, ZEND_ACC_PUBLIC)
@@ -377,6 +408,8 @@ static const zend_function_entry class_H3_H3DirectedEdge_methods[] = {
 	ZEND_ME(H3_H3DirectedEdge, getOrigin, arginfo_class_H3_H3DirectedEdge_getOrigin, ZEND_ACC_PUBLIC)
 	ZEND_ME(H3_H3DirectedEdge, getDestination, arginfo_class_H3_H3DirectedEdge_getDestination, ZEND_ACC_PUBLIC)
 	ZEND_ME(H3_H3DirectedEdge, getIndexes, arginfo_class_H3_H3DirectedEdge_getIndexes, ZEND_ACC_PUBLIC)
+	ZEND_ME(H3_H3DirectedEdge, reverse, arginfo_class_H3_H3DirectedEdge_reverse, ZEND_ACC_PUBLIC)
+	ZEND_ME(H3_H3DirectedEdge, getVertexes, arginfo_class_H3_H3DirectedEdge_getVertexes, ZEND_ACC_PUBLIC)
 	ZEND_ME(H3_H3DirectedEdge, getBoundary, arginfo_class_H3_H3DirectedEdge_getBoundary, ZEND_ACC_PUBLIC)
 	ZEND_ME(H3_H3DirectedEdge, getLength, arginfo_class_H3_H3DirectedEdge_getLength, ZEND_ACC_PUBLIC)
 	ZEND_ME(H3_H3DirectedEdge, toLong, arginfo_class_H3_H3DirectedEdge_toLong, ZEND_ACC_PUBLIC)
