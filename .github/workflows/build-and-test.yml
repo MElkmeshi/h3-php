@@ -50,3 +50,38 @@ jobs:
           export REPORT_EXIT_STATUS=1
           export TEST_PHP_EXECUTABLE=$(which php)
           php run-tests.php -j1 --show-diff -d extension=h3.so ./tests/*.phpt
+
+  build-bundled:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        php: [ '8.4', '8.5' ]
+        ts: [ 'nts', 'zts' ]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+        env:
+          phpts: ${{ matrix.ts }}
+
+      - name: Build extension with bundled H3
+        run: |
+          phpize
+          ./configure --with-h3=bundled
+          make
+
+      - name: Check it needs no libh3
+        run: "! ldd modules/h3.so | grep -q libh3"
+
+      - name: Run tests
+        run: |
+          export NO_INTERACTION=1
+          export REPORT_EXIT_STATUS=1
+          export TEST_PHP_EXECUTABLE=$(which php)
+          php run-tests.php -j1 --show-diff -d extension=$PWD/modules/h3.so ./tests/*.phpt
